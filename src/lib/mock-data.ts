@@ -1,5 +1,6 @@
 import {
   ActivityItem,
+  AssignmentItem,
   AttendanceRecord,
   ExamMark,
   FeeRecord,
@@ -8,6 +9,7 @@ import {
   NotificationItem,
   PTMMeeting,
   ReviewItem,
+  SchoolClass,
   SchoolEvent,
   Student,
   SubjectItem,
@@ -718,6 +720,78 @@ export const FEE_COLLECTION_CHART_DATA = [
 
 export const INITIAL_SUBJECTS: SubjectItem[] = [
   {
+    id: "SUB-011",
+    code: "ENG-01",
+    name: "English & Phonics",
+    classGrade: "Grade 1",
+    academicYear: "2026-2027",
+    teacherId: "TEA-2003",
+    teacherName: "Sarah Jenkins",
+    description: "Alphabet mastery, foundational reading, storytelling, and handwriting.",
+    syllabusPublished: true,
+    publishedAt: "2026-08-08",
+    units: [
+      {
+        id: "U-01",
+        title: "Unit 1: Phonics & Short Vowels",
+        term: "Term 1",
+        topics: ["Letter Sounds", "CVC Words", "Picture Storytelling"],
+      },
+      {
+        id: "U-02",
+        title: "Unit 2: Simple Sentences & Reading",
+        term: "Term 2",
+        topics: ["Sight Words", "Capitalization", "Short Paragraphs"],
+      },
+    ],
+  },
+  {
+    id: "SUB-012",
+    code: "MATH-01",
+    name: "Primary Mathematics",
+    classGrade: "Grade 1",
+    academicYear: "2026-2027",
+    teacherId: "TEA-2001",
+    teacherName: "Dr. Eleanor Vance",
+    description: "Number sense (1–100), addition, subtraction, shapes, and patterns.",
+    syllabusPublished: true,
+    publishedAt: "2026-08-08",
+    units: [
+      {
+        id: "U-03",
+        title: "Unit 1: Numbers & Counting",
+        term: "Term 1",
+        topics: ["Numbers 1–100", "Place Value", "Comparing Numbers"],
+      },
+      {
+        id: "U-04",
+        title: "Unit 2: Basic Addition & Shapes",
+        term: "Term 2",
+        topics: ["Single-Digit Addition", "2D Shapes", "Time & Calendar"],
+      },
+    ],
+  },
+  {
+    id: "SUB-021",
+    code: "EVS-02",
+    name: "Environmental Studies",
+    classGrade: "Grade 2",
+    academicYear: "2026-2027",
+    teacherId: "TEA-2002",
+    teacherName: "Prof. Marcus Reid",
+    description: "Plants, animals, seasons, community helpers, and healthy habits.",
+    syllabusPublished: true,
+    publishedAt: "2026-08-09",
+    units: [
+      {
+        id: "U-05",
+        title: "Unit 1: Living Things & Nature",
+        term: "Term 1",
+        topics: ["Parts of a Plant", "Animal Habitats", "Clean Water"],
+      },
+    ],
+  },
+  {
     id: "SUB-101",
     code: "MATH-10",
     name: "Mathematics",
@@ -934,4 +1008,65 @@ export const INITIAL_TIMETABLE: TimetableSlot[] = [
   { id: "TT-21", day: "Monday", period: "Period 2", time: "10:00 - 10:50", classGrade: "Grade 10", section: "B", subject: "Mathematics", teacherId: "TEA-2001", teacherName: "Dr. Eleanor Vance", room: "Room 202" },
   { id: "TT-22", day: "Tuesday", period: "Period 3", time: "11:10 - 12:00", classGrade: "Grade 9", section: "A", subject: "Mathematics", teacherId: "TEA-2001", teacherName: "Dr. Eleanor Vance", room: "Room 105" },
   { id: "TT-23", day: "Friday", period: "Period 2", time: "10:00 - 10:50", classGrade: "Grade 9", section: "A", subject: "Mathematics", teacherId: "TEA-2001", teacherName: "Dr. Eleanor Vance", room: "Room 105" },
+];
+
+
+export const INITIAL_ASSIGNMENTS: AssignmentItem[] = [
+  {
+    id: "ASG-101",
+    title: "Calculus Problem Set — Derivatives",
+    subject: "Mathematics",
+    classGrade: "Grade 10",
+    section: "A",
+    dueDate: "2026-12-12",
+    description: "Solve exercises 4.1 to 4.4 on first-principle derivatives and chain rule.",
+    maxMarks: 25,
+    submissions: [
+      { studentId: "STU-1001", studentName: "Aarav Sharma", status: "Graded", submittedAt: "2026-12-07", score: 24 },
+      { studentId: "STU-1002", studentName: "Maya Lin", status: "Submitted", submittedAt: "2026-12-08" },
+      { studentId: "STU-1003", studentName: "Liam O'Connor", status: "Pending" },
+    ],
+  },
+  {
+    id: "ASG-102",
+    title: "Trigonometric Identities Lab Sheet",
+    subject: "Mathematics",
+    classGrade: "Grade 10",
+    section: "B",
+    dueDate: "2026-12-14",
+    description: "Prove 12 standard trigonometric identities with step-by-step derivations.",
+    maxMarks: 20,
+    submissions: [
+      { studentId: "STU-1004", studentName: "Sophia Martinez", status: "Submitted", submittedAt: "2026-12-08" },
+      { studentId: "STU-1005", studentName: "Ethan Brooks", status: "Pending" },
+    ],
+  },
+  {
+    id: "ASG-103",
+    title: "Quadratic Equations Graph Analysis",
+    subject: "Mathematics",
+    classGrade: "Grade 9",
+    section: "A",
+    dueDate: "2026-12-15",
+    description: "Plot parabolas for 5 quadratic functions and identify vertex and roots.",
+    maxMarks: 20,
+    submissions: [
+      { studentId: "STU-1006", studentName: "Zara Patel", status: "Graded", submittedAt: "2026-12-06", score: 19 },
+      { studentId: "STU-1007", studentName: "Noah Kim", status: "Submitted", submittedAt: "2026-12-08" },
+    ],
+  },
+];
+
+
+export const INITIAL_CLASSES: SchoolClass[] = [
+  { id: "CLS-1", name: "Grade 1", sections: ["A", "B"], classTeacher: "Sarah Jenkins", capacity: 60 },
+  { id: "CLS-2", name: "Grade 2", sections: ["A", "B"], classTeacher: "Prof. Marcus Reid", capacity: 60 },
+  { id: "CLS-3", name: "Grade 3", sections: ["A", "B"], classTeacher: "Priya Nair", capacity: 60 },
+  { id: "CLS-4", name: "Grade 4", sections: ["A", "B"], classTeacher: "Daniel Foster", capacity: 60 },
+  { id: "CLS-5", name: "Grade 5", sections: ["A", "B"], classTeacher: "Dr. Eleanor Vance", capacity: 60 },
+  { id: "CLS-6", name: "Grade 6", sections: ["A", "B"], classTeacher: "Robert Chen", capacity: 60 },
+  { id: "CLS-7", name: "Grade 7", sections: ["A", "B"], classTeacher: "Sarah Jenkins", capacity: 60 },
+  { id: "CLS-8", name: "Grade 8", sections: ["A", "B"], classTeacher: "Priya Nair", capacity: 60 },
+  { id: "CLS-9", name: "Grade 9", sections: ["A", "B"], classTeacher: "Prof. Marcus Reid", capacity: 60 },
+  { id: "CLS-10", name: "Grade 10", sections: ["A", "B"], classTeacher: "Dr. Eleanor Vance", capacity: 60 },
 ];

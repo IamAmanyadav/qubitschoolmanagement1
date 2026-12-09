@@ -184,3 +184,31 @@ export interface TimetableSlot {
   room: string;
 }
 
+export interface AssignmentSubmission {
+  studentId: string;
+  studentName: string;
+  status: "Submitted" | "Pending" | "Graded";
+  submittedAt?: string;
+  score?: number;
+}
+
+export interface AssignmentItem {
+  id: string;
+  title: string;
+  subject: string;
+  classGrade: string;
+  section: string;
+  dueDate: string;
+  description: string;
+  maxMarks: number;
+  submissions: AssignmentSubmission[];
+}
+
+export interface SchoolClass {
+  id: string;
+  name: string;
+  sections: string[];
+  classTeacher?: string;
+  capacity: number;
+}
+

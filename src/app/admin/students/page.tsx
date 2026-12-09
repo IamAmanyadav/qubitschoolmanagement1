@@ -49,6 +49,7 @@ const EMPTY_FORM = {
 export default function AdminStudentsPage() {
   const {
     students,
+    classes,
     attendance,
     marks,
     fees,
@@ -168,9 +169,11 @@ export default function AdminStudentsPage() {
             onChange={(e) => setClassFilter(e.target.value)}
           >
             <option value="All">All Classes</option>
-            <option value="Grade 10">Grade 10</option>
-            <option value="Grade 9">Grade 9</option>
-            <option value="Grade 8">Grade 8</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
           </Select>
           <Select
             value={feeFilter}
@@ -338,9 +341,11 @@ export default function AdminStudentsPage() {
                   setFormState({ ...formState, classGrade: e.target.value })
                 }
               >
-                <option value="Grade 8">Grade 8</option>
-                <option value="Grade 9">Grade 9</option>
-                <option value="Grade 10">Grade 10</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
               </Select>
             </div>
             <div>
@@ -354,8 +359,16 @@ export default function AdminStudentsPage() {
                   setFormState({ ...formState, section: e.target.value })
                 }
               >
-                <option value="A">Section A</option>
-                <option value="B">Section B</option>
+                {(
+                  classes.find((c) => c.name === formState.classGrade)?.sections || [
+                    "A",
+                    "B",
+                  ]
+                ).map((sec) => (
+                  <option key={sec} value={sec}>
+                    Section {sec}
+                  </option>
+                ))}
               </Select>
             </div>
             <div>

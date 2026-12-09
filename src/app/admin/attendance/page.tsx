@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/primitives";
 
 export default function AdminAttendancePage() {
-  const { students, attendance } = useEduManage();
+  const { students, attendance, classes } = useEduManage();
 
   const [classGrade, setClassGrade] = useState("Grade 10");
   const [section, setSection] = useState("A");
@@ -90,9 +90,11 @@ export default function AdminAttendancePage() {
               value={classGrade}
               onChange={(e) => setClassGrade(e.target.value)}
             >
-              <option value="Grade 10">Grade 10</option>
-              <option value="Grade 9">Grade 9</option>
-              <option value="Grade 8">Grade 8</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
             </Select>
           </div>
           <div>
@@ -104,8 +106,13 @@ export default function AdminAttendancePage() {
               value={section}
               onChange={(e) => setSection(e.target.value)}
             >
-              <option value="A">Section A</option>
-              <option value="B">Section B</option>
+              {(
+                classes.find((c) => c.name === classGrade)?.sections || ["A", "B"]
+              ).map((sec) => (
+                <option key={sec} value={sec}>
+                  Section {sec}
+                </option>
+              ))}
             </Select>
           </div>
           <div>

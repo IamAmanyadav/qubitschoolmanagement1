@@ -10,6 +10,7 @@ import {
   BarChart3,
   BookMarked,
   CalendarDays,
+  Layers,
   Megaphone,
   Settings,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const ADMIN_NAV: NavItem[] = [
   { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Students", href: "/admin/students", icon: Users },
   { label: "Teachers", href: "/admin/teachers", icon: BookOpen },
+  { label: "Classes & Sections", href: "/admin/classes", icon: Layers },
   { label: "Subjects & Syllabus", href: "/admin/subjects", icon: BookMarked },
   { label: "Timetable", href: "/admin/timetable", icon: CalendarDays },
   { label: "Attendance", href: "/admin/attendance", icon: CalendarCheck },

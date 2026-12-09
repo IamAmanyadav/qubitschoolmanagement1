@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Megaphone, BookOpen, Users, CalendarCheck, Clock, MessageSquare, ArrowUpRight } from "lucide-react";
+import { Megaphone, BookOpen, Users, CalendarCheck, Clock, MessageSquare, ArrowUpRight, ClipboardList } from "lucide-react";
 import { useEduManage } from "@/lib/store";
 import { Badge, Card } from "@/components/ui/primitives";
 
@@ -15,11 +15,12 @@ const WEEKLY_SCHEDULE = [
 ];
 
 export default function TeacherDashboardPage() {
-  const { teachers, students, ptms, activities, notices } = useEduManage();
+  const { teachers, students, ptms, activities, notices, assignments } = useEduManage();
   const me = teachers[0]; // Dr. Eleanor Vance
   const teacherNotices = notices.filter(
-    (n) => n.audience === "All" || n.audience === "Teachers"
+    (n) => (n.audience === "All" || n.audience === "Teachers") && n.category !== "Fee"
   );
+  const teacherActivities = activities.filter((a) => a.category !== "fee");
 
   const assignedClasses = me?.assignedClasses || ["Grade 10 - A", "Grade 10 - B", "Grade 9 - A"];
   const myStudents = students.filter((s) =>
@@ -153,7 +154,7 @@ export default function TeacherDashboardPage() {
             ))}
           </div>
           <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
-            {activities.slice(0, 3).map((act) => (
+            {teacherActivities.slice(0, 3).map((act) => (
               <div
                 key={act.id}
                 className="flex items-start gap-3 pb-3 border-b border-[#E2E8F0] last:border-0 last:pb-0"
@@ -175,6 +176,73 @@ export default function TeacherDashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Student Assignments Overview */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-[#2563EB]" />
+            <h3 className="text-sm font-semibold text-[#111827]">
+              Student Assignment Details
+            </h3>
+          </div>
+          <Link
+            href="/teacher/assignments"
+            className="text-xs font-medium text-[#2563EB] hover:underline flex items-center gap-1"
+          >
+            Manage all assignments <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {assignments.slice(0, 3).map((asg) => {
+            const submittedCount = asg.submissions.filter(
+              (s) => s.status === "Submitted" || s.status === "Graded"
+            ).length;
+            const total = asg.submissions.length || 1;
+            const pct = Math.round((submittedCount / total) * 100);
+            const pendingNames = asg.submissions
+              .filter((s) => s.status === "Pending")
+              .map((s) => s.studentName);
+
+            return (
+              <div
+                key={asg.id}
+                className="p-4 rounded-[10px] bg-[#F8FAFC] space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant="default">
+                    {asg.classGrade} - {asg.section}
+                  </Badge>
+                  <span className="text-[11px] font-mono text-[#64748B]">
+                    Due {asg.dueDate}
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-[#111827]">{asg.title}</p>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#64748B]">Submissions</span>
+                    <span className="font-semibold text-[#111827]">
+                      {submittedCount} / {asg.submissions.length} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#2563EB] rounded-full"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#64748B] truncate">
+                  {pendingNames.length > 0
+                    ? `Pending: ${pendingNames.join(", ")}`
+                    : "All students submitted"}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
     </div>
   );
 }

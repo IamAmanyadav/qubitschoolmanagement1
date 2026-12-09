@@ -8,6 +8,7 @@ import {
   Award,
   BookMarked,
   CalendarDays,
+  ClipboardList,
   Users,
   MessageSquare,
   UserCircle,
@@ -17,6 +18,7 @@ import { DashboardShell, NavItem } from "@/components/layout/DashboardShell";
 const TEACHER_NAV: NavItem[] = [
   { label: "Overview", href: "/teacher/dashboard", icon: LayoutDashboard },
   { label: "My Classes", href: "/teacher/classes", icon: BookOpen },
+  { label: "Assignments", href: "/teacher/assignments", icon: ClipboardList },
   { label: "Syllabus", href: "/teacher/syllabus", icon: BookMarked },
   { label: "Timetable", href: "/teacher/timetable", icon: CalendarDays },
   { label: "Attendance", href: "/teacher/attendance", icon: CalendarCheck },

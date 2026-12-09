@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
   ActivityItem,
+  AssignmentItem,
+  AssignmentSubmission,
   AttendanceRecord,
   AttendanceStatus,
   ExamMark,
@@ -13,6 +15,7 @@ import {
   PTMMeeting,
   PTMStatus,
   ReviewItem,
+  SchoolClass,
   Student,
   SubjectItem,
   SyllabusUnit,
@@ -22,7 +25,9 @@ import {
 } from "./types";
 import {
   INITIAL_ACTIVITIES,
+  INITIAL_ASSIGNMENTS,
   INITIAL_ATTENDANCE,
+  INITIAL_CLASSES,
   INITIAL_FEES,
   INITIAL_MARKS,
   INITIAL_NOTICES,
@@ -54,6 +59,8 @@ interface EduManageContextValue {
   subjects: SubjectItem[];
   notices: NoticeItem[];
   timetable: TimetableSlot[];
+  assignments: AssignmentItem[];
+  classes: SchoolClass[];
   notifications: NotificationItem[];
   activities: ActivityItem[];
   toasts: ToastMessage[];
@@ -104,6 +111,18 @@ interface EduManageContextValue {
   addTimetableSlot: (slot: Omit<TimetableSlot, "id">) => void;
   updateTimetableSlot: (id: string, updates: Partial<TimetableSlot>) => void;
   deleteTimetableSlot: (id: string) => void;
+  // Assignments
+  addAssignment: (assignment: Omit<AssignmentItem, "id" | "submissions">) => void;
+  updateAssignmentSubmission: (
+    assignmentId: string,
+    studentId: string,
+    updates: Partial<AssignmentSubmission>
+  ) => void;
+  deleteAssignment: (assignmentId: string) => void;
+  // Classes & Sections
+  addSchoolClass: (cls: Omit<SchoolClass, "id">) => void;
+  updateSchoolClass: (id: string, updates: Partial<SchoolClass>) => void;
+  deleteSchoolClass: (id: string) => void;
   // Reset demo data
   resetDemoData: () => void;
 }
@@ -123,6 +142,8 @@ interface PersistedState {
   subjects: SubjectItem[];
   notices: NoticeItem[];
   timetable: TimetableSlot[];
+  assignments: AssignmentItem[];
+  classes: SchoolClass[];
   notifications: NotificationItem[];
   activities: ActivityItem[];
 }
@@ -139,6 +160,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
   const [subjects, setSubjects] = useState<SubjectItem[]>(INITIAL_SUBJECTS);
   const [notices, setNotices] = useState<NoticeItem[]>(INITIAL_NOTICES);
   const [timetable, setTimetable] = useState<TimetableSlot[]>(INITIAL_TIMETABLE);
+  const [assignments, setAssignments] = useState<AssignmentItem[]>(INITIAL_ASSIGNMENTS);
+  const [classes, setClasses] = useState<SchoolClass[]>(INITIAL_CLASSES);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const [activities, setActivities] = useState<ActivityItem[]>(INITIAL_ACTIVITIES);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -158,6 +181,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         if (parsed.subjects) setSubjects(parsed.subjects);
         if (parsed.notices) setNotices(parsed.notices);
         if (parsed.timetable) setTimetable(parsed.timetable);
+        if (parsed.assignments) setAssignments(parsed.assignments);
+        if (parsed.classes) setClasses(parsed.classes);
         if (parsed.notifications) setNotifications(parsed.notifications);
         if (parsed.activities) setActivities(parsed.activities);
       }
@@ -182,6 +207,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         subjects,
         notices,
         timetable,
+        assignments,
+        classes,
         notifications,
         activities,
       };
@@ -189,7 +216,7 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage quota errors
     }
-  }, [isHydrated, students, teachers, attendance, marks, fees, ptms, reviews, subjects, notices, timetable, notifications, activities]);
+  }, [isHydrated, students, teachers, attendance, marks, fees, ptms, reviews, subjects, notices, timetable, assignments, classes, notifications, activities]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -612,6 +639,114 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     [addToast]
   );
 
+  const addAssignment = useCallback(
+    (assignment: Omit<AssignmentItem, "id" | "submissions">) => {
+      const classStudents = students.filter(
+        (s) =>
+          s.classGrade === assignment.classGrade &&
+          s.section === assignment.section
+      );
+      const newAsg: AssignmentItem = {
+        ...assignment,
+        id: `ASG-${Math.floor(200 + Math.random() * 799)}`,
+        submissions: classStudents.map((s) => ({
+          studentId: s.id,
+          studentName: s.name,
+          status: "Pending",
+        })),
+      };
+      setAssignments((prev) => [newAsg, ...prev]);
+      pushActivity(
+        "Assignment Created",
+        `${newAsg.title} for ${newAsg.classGrade}-${newAsg.section}`,
+        "exam"
+      );
+      addToast({
+        title: "Assignment created",
+        description: `Assigned to ${classStudents.length} students in ${newAsg.classGrade}-${newAsg.section}.`,
+        variant: "success",
+      });
+    },
+    [students, pushActivity, addToast]
+  );
+
+  const updateAssignmentSubmission = useCallback(
+    (
+      assignmentId: string,
+      studentId: string,
+      updates: Partial<AssignmentSubmission>
+    ) => {
+      setAssignments((prev) =>
+        prev.map((a) => {
+          if (a.id !== assignmentId) return a;
+          return {
+            ...a,
+            submissions: a.submissions.map((sub) =>
+              sub.studentId === studentId ? { ...sub, ...updates } : sub
+            ),
+          };
+        })
+      );
+      addToast({
+        title: "Submission updated",
+        description: "Student assignment status saved.",
+        variant: "success",
+      });
+    },
+    [addToast]
+  );
+
+  const deleteAssignment = useCallback(
+    (assignmentId: string) => {
+      setAssignments((prev) => prev.filter((a) => a.id !== assignmentId));
+      addToast({ title: "Assignment removed", variant: "info" });
+    },
+    [addToast]
+  );
+
+  const addSchoolClass = useCallback(
+    (cls: Omit<SchoolClass, "id">) => {
+      const newCls: SchoolClass = {
+        ...cls,
+        id: `CLS-${Date.now()}`,
+      };
+      setClasses((prev) => [...prev, newCls]);
+      pushActivity(
+        "Class Added",
+        `${newCls.name} (${newCls.sections.join(", ")}) created`,
+        "student"
+      );
+      addToast({
+        title: "Class & sections added",
+        description: `${newCls.name} with sections ${newCls.sections.join(", ")} is now available.`,
+        variant: "success",
+      });
+    },
+    [pushActivity, addToast]
+  );
+
+  const updateSchoolClass = useCallback(
+    (id: string, updates: Partial<SchoolClass>) => {
+      setClasses((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, ...updates } : c))
+      );
+      addToast({
+        title: "Class updated",
+        description: "Grades and sections saved across the portal.",
+        variant: "success",
+      });
+    },
+    [addToast]
+  );
+
+  const deleteSchoolClass = useCallback(
+    (id: string) => {
+      setClasses((prev) => prev.filter((c) => c.id !== id));
+      addToast({ title: "Class removed", variant: "info" });
+    },
+    [addToast]
+  );
+
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setStudents(INITIAL_STUDENTS);
@@ -624,6 +759,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
     setSubjects(INITIAL_SUBJECTS);
     setNotices(INITIAL_NOTICES);
     setTimetable(INITIAL_TIMETABLE);
+    setAssignments(INITIAL_ASSIGNMENTS);
+    setClasses(INITIAL_CLASSES);
     setNotifications(INITIAL_NOTIFICATIONS);
     setActivities(INITIAL_ACTIVITIES);
     addToast({ title: "Demo data reset", description: "All records restored to initial defaults.", variant: "info" });
@@ -643,6 +780,8 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         subjects,
         notices,
         timetable,
+        assignments,
+        classes,
         notifications,
         activities,
         toasts,
@@ -673,6 +812,12 @@ export function EduManageProvider({ children }: { children: React.ReactNode }) {
         addTimetableSlot,
         updateTimetableSlot,
         deleteTimetableSlot,
+        addAssignment,
+        updateAssignmentSubmission,
+        deleteAssignment,
+        addSchoolClass,
+        updateSchoolClass,
+        deleteSchoolClass,
         resetDemoData,
       }}
     >

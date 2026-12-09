@@ -27,6 +27,7 @@ export default function AdminTimetablePage() {
   const {
     timetable,
     teachers,
+    classes,
     addTimetableSlot,
     updateTimetableSlot,
     deleteTimetableSlot,
@@ -116,13 +117,20 @@ export default function AdminTimetablePage() {
             value={classGrade}
             onChange={(e) => setClassGrade(e.target.value)}
           >
-            <option value="Grade 10">Grade 10</option>
-            <option value="Grade 9">Grade 9</option>
-            <option value="Grade 8">Grade 8</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
           </Select>
           <Select value={section} onChange={(e) => setSection(e.target.value)}>
-            <option value="A">Section A</option>
-            <option value="B">Section B</option>
+            {(
+              classes.find((c) => c.name === classGrade)?.sections || ["A", "B"]
+            ).map((sec) => (
+              <option key={sec} value={sec}>
+                Section {sec}
+              </option>
+            ))}
           </Select>
           <Button onClick={() => openAdd()}>
             <Plus className="w-4 h-4" /> Add Period
