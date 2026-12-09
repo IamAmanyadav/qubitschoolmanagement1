@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -167,28 +168,29 @@ export function LandingClient() {
 
   useEffect(() => {
     const sectionIds = ["home", "features", "about", "contact"] as const;
-    const onScroll = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      setScrolled(y > 36);
+    let rafId = 0;
 
-      // Detect bottom of page for contact footer
+    const updateOnScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const nextScrolled = y > 36;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+
       const atBottom =
         window.innerHeight + y >= document.documentElement.scrollHeight - 40;
-      if (atBottom) {
-        setActiveSection("contact");
-        return;
-      }
 
-      let current: (typeof sectionIds)[number] = "home";
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= 160) {
-          current = id;
+      if (atBottom) {
+        setActiveSection((prev) => (prev === "contact" ? prev : "contact"));
+      } else {
+        let current: (typeof sectionIds)[number] = "home";
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          if (el.getBoundingClientRect().top <= 160) {
+            current = id;
+          }
         }
+        setActiveSection((prev) => (prev === current ? prev : current));
       }
-      setActiveSection(current);
 
       const footerEl = document.getElementById("contact");
       const footerVisible = footerEl
@@ -200,15 +202,25 @@ export function LandingClient() {
         document.documentElement.scrollHeight - window.innerHeight
       );
       const ratio = Math.min(1, Math.max(0, y / maxScroll));
-      const gradualOpacity = footerVisible
+      const nextOpacity = footerVisible
         ? 0
-        : Math.max(0, Math.min(1, 1 - Math.max(0, ratio - 0.12) / 0.78));
-      setScrollCueOpacity(gradualOpacity);
+        : Number(
+            Math.max(0, Math.min(1, 1 - Math.max(0, ratio - 0.12) / 0.78)).toFixed(2)
+          );
+      setScrollCueOpacity((prev) => (prev === nextOpacity ? prev : nextOpacity));
     };
 
-    onScroll();
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateOnScroll);
+    };
+
+    updateOnScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -351,12 +363,19 @@ export function LandingClient() {
           {HERO_SLIDES.map((src, idx) => (
             <div
               key={src}
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out"
-              style={{
-                backgroundImage: `url('${src}')`,
-                opacity: activeSlide === idx ? 1 : 0,
-              }}
-            />
+              className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+              style={{ opacity: activeSlide === idx ? 1 : 0 }}
+            >
+              <Image
+                src={src}
+                alt="School campus"
+                fill
+                sizes="100vw"
+                quality={90}
+                priority={idx === 0}
+                className="object-cover"
+              />
+            </div>
           ))}
           <div className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/70 via-[#0F172A]/50 to-[#0F172A]/88" />
         </div>
@@ -670,10 +689,13 @@ export function LandingClient() {
 
       {/* 04 / MORE THAN A CLASSROOM — Full-Bleed Campus Community Banner (Matches Image 6) */}
       <section className="relative min-h-[clamp(420px,62vh,620px)] flex flex-col justify-between bg-[#0F172A] text-white overflow-hidden w-full px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28 py-12 sm:py-16">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/campus-community.jpg')" }}
+        <Image
+          src="/images/campus-community.jpg"
+          alt="Students gathered on the campus lawn"
+          fill
+          sizes="100vw"
+          quality={90}
+          className="object-cover pointer-events-none"
         />
         <div
           aria-hidden="true"
